@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Boa Sorte</title>
+<meta name="claude:search" content="Marcador de jogos estilo Lotofácil com números de 1 a 25. Escolha 17 a 23 dezenas, marque na tabela, salve e veja a lista de jogos agrupada por quantidade. Tem botões de aleatório e reset.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1f8;--card:#fff;--text:#1d1530;--muted:#6b6280;--brand:#930089;--brand-d:#6d0066;--line:#e2dcec;--chip:#f0e6f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150f1f;--card:#211832;--text:#f2ecfa;--muted:#a79bbd;--brand:#c33bb9;--brand-d:#a42a9a;--line:#352a4b;--chip:#2c2140}}
+:root[data-theme="dark"]{--bg:#150f1f;--card:#211832;--text:#f2ecfa;--muted:#a79bbd;--brand:#c33bb9;--brand-d:#a42a9a;--line:#352a4b;--chip:#2c2140}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 14px;color:var(--brand)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:.8rem;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qtd{display:flex;flex-wrap:wrap;gap:8px}
+.qtd button{flex:1 1 52px;padding:10px 0;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer}
+.qtd button.on{background:linear-gradient(135deg,#d946ef,#7c3aed);border-color:transparent;color:#fff}
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:260px;margin:0 auto}
+.grade button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer;transition:transform .1s,box-shadow .15s}
+.grade button:active{transform:scale(.92)}
+.grade button.on{background:linear-gradient(135deg,#d946ef,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(124,58,237,.35)}
+.status{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.95rem;color:var(--muted)}
+.status b{color:var(--text)}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acoes button{padding:13px;border-radius:10px;border:0;font-size:1rem;font-weight:700;cursor:pointer}
+#salvar{grid-column:1/-1;background:linear-gradient(135deg,#d946ef,#7c3aed);color:#fff}
+#salvar:disabled{opacity:.4;cursor:not-allowed}
+#salvar:not(:disabled):hover{filter:brightness(1.1)}
+#aleatorio{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+#reset{background:transparent;color:#d33;border:1px solid #d33}
+#msg{min-height:1.2em;margin-top:8px;font-size:.85rem;color:var(--muted);text-align:center}
+.grupo{margin-bottom:14px}
+.grupo h3{margin:0 0 6px;font-size:1rem;color:var(--brand)}
+.jogo{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.jogo span.n{font-weight:700;min-width:58px;font-size:.9rem}
+.jogo span.d{flex:1;font-variant-numeric:tabular-nums;line-height:1.5;word-spacing:.15em}
+.jogo button{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 4px}
+.vazio{color:var(--muted);font-size:.9rem}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cab h2{margin:0}
+#copiar{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer}
+#copiar:disabled{opacity:.4;cursor:not-allowed}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 14px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎱 Boa Sorte</h1>
+<section>
+<h2>Quantidade de dezenas</h2>
+<div class="qtd" id="qtd"></div>
+</section>
+<section>
+<h2>Marque os números</h2>
+<div class="grade" id="grade"></div>
+<div class="status"><span>Marcados: <b id="cont">0</b> / <b id="alvo">17</b></span><span id="ordem"></span></div>
+<div class="acoes">
+<button id="salvar" disabled>Salvar jogo</button>
+<button id="aleatorio">Aleatórios</button>
+<button id="reset">Reset</button>
+</div>
+<div id="msg"></div>
+</section>
+<section>
+<div class="cab"><h2>Jogos salvos <span id="total"></span></h2><button id="copiar" disabled>Copiar tudo</button></div>
+<div id="lista"></div>
+</section>
+<footer>Desenvolvido por Eng. Vinicios Lessa</footer>
+</main>
+<script>
+const OPCOES=[17,18,19,20,21,22,23];
+let alvo=17,sel=[],jogos=[],confirmando=false,timer;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+
+try{jogos=JSON.parse(localStorage.getItem("sorteio-jogos")||"[]")}catch(e){jogos=[]}
+if(!Array.isArray(jogos))jogos=[];
+
+function persistir(){try{localStorage.setItem("sorteio-jogos",JSON.stringify(jogos))}catch(e){}}
+function msg(t){$("msg").textContent=t}
+
+OPCOES.forEach(q=>{
+  const b=document.createElement("button");
+  b.textContent=q;b.dataset.q=q;
+  b.onclick=()=>{alvo=q;sel=sel.slice(0,alvo);msg("");render()};
+  $("qtd").appendChild(b);
+});
+for(let n=1;n<=25;n++){
+  const b=document.createElement("button");
+  b.textContent=pad(n);b.dataset.n=n;
+  b.onclick=()=>{
+    const i=sel.indexOf(n);
+    if(i>=0)sel.splice(i,1);
+    else if(sel.length<alvo)sel.push(n);
+    else{msg("Limite de "+alvo+" dezenas atingido. Desmarque algum número.");return}
+    msg("");render();
+  };
+  $("grade").appendChild(b);
+}
+
+$("aleatorio").onclick=()=>{
+  const pool=Array.from({length:25},(_,i)=>i+1);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  sel=pool.slice(0,alvo);msg("");render();
+};
+$("salvar").onclick=()=>{
+  if(sel.length!==alvo)return;
+  jogos.push({q:alvo,d:[...sel].sort((a,b)=>a-b)});
+  persistir();sel=[];msg("Jogo salvo!");render();
+};
+$("reset").onclick=()=>{
+  if(jogos.length&&!confirmando){
+    confirmando=true;$("reset").textContent="Confirmar? Apaga tudo";
+    timer=setTimeout(()=>{confirmando=false;$("reset").textContent="Reset"},3000);return;
+  }
+  clearTimeout(timer);confirmando=false;$("reset").textContent="Reset";
+  sel=[];jogos=[];persistir();msg("Tudo limpo.");render();
+};
+
+function texto(){
+  return OPCOES.map(q=>{
+    const it=jogos.filter(j=>j.q===q);
+    if(!it.length)return null;
+    return q+" dezenas — "+it.length+(it.length>1?" jogos":" jogo")+"\n"+it.map((j,k)=>"Jogo "+(k+1)+": "+j.d.map(pad).join(" ")).join("\n");
+  }).filter(Boolean).join("\n\n");
+}
+$("copiar").onclick=async()=>{
+  const t=texto();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();
+    try{ok=document.execCommand("copy")}catch(e2){}
+    a.remove();
+  }
+  const b=$("copiar");b.textContent=ok?"Copiado!":"Falhou";
+  setTimeout(()=>{b.textContent="Copiar tudo"},1500);
+};
+
+function remover(idx){jogos.splice(idx,1);persistir();render()}
+
+function render(){
+  document.querySelectorAll("#qtd button").forEach(b=>b.classList.toggle("on",+b.dataset.q===alvo));
+  document.querySelectorAll("#grade button").forEach(b=>b.classList.toggle("on",sel.includes(+b.dataset.n)));
+  $("cont").textContent=sel.length;$("alvo").textContent=alvo;
+  $("salvar").disabled=sel.length!==alvo;
+  $("ordem").textContent=sel.length?[...sel].sort((a,b)=>a-b).map(pad).join(" "):"";
+  $("total").textContent=jogos.length?"("+jogos.length+")":"";
+  $("copiar").disabled=!jogos.length;
+  const lista=$("lista");lista.innerHTML="";
+  if(!jogos.length){lista.innerHTML='<div class="vazio">Nenhum jogo salvo ainda.</div>';return}
+  OPCOES.forEach(q=>{
+    const itens=jogos.map((j,i)=>({...j,i})).filter(j=>j.q===q);
+    if(!itens.length)return;
+    const g=document.createElement("div");g.className="grupo";
+    g.innerHTML="<h3>"+q+" dezenas — "+itens.length+(itens.length>1?" jogos":" jogo")+"</h3>";
+    itens.forEach((j,k)=>{
+      const r=document.createElement("div");r.className="jogo";
+      r.innerHTML='<span class="n">Jogo '+(k+1)+'</span><span class="d">'+j.d.map(pad).join(" ")+'</span>';
+      const x=document.createElement("button");x.textContent="×";x.title="Remover";x.onclick=()=>remover(j.i);
+      r.appendChild(x);g.appendChild(r);
+    });
+    lista.appendChild(g);
+  });
+}
+render();
+</script>
+</body>
+</html>
