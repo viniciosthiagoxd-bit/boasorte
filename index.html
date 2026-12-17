@@ -27,6 +27,8 @@ h2{font-size:.8rem;margin:0 0 10px;color:var(--muted);text-transform:uppercase;l
 .grade.res button.on{background:linear-gradient(135deg,var(--r1),var(--r2));box-shadow:0 4px 10px rgba(14,165,233,.35)}
 .status{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.95rem;color:var(--muted)}
 .status b{color:var(--text)}
+.gera{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.9rem;color:var(--muted)}
+.gera input{width:72px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:1rem;text-align:center}
 .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .acoes button{padding:13px;border-radius:10px;border:0;font-size:1rem;font-weight:700;cursor:pointer}
 #salvar{grid-column:1/-1;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
@@ -65,6 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 14px}
 <h2 id="tituloMarca">Marque os números</h2>
 <div class="grade" id="grade"></div>
 <div class="status"><span>Marcados: <b id="cont">0</b> / <b id="alvo">17</b></span><span id="ordem"></span></div>
+<div class="gera" id="geraLinha"><label for="qtdAle">Jogos aleatórios de uma vez</label><input id="qtdAle" type="number" min="1" max="1000" value="1" autocomplete="off" inputmode="numeric"></div>
 <div class="acoes">
 <button id="salvar" disabled>Salvar jogo</button>
 <button id="aleatorio">Aleatórios</button>
@@ -137,7 +140,14 @@ function sortear(qtd,uso){
   }
   return out;
 }
+const nAle=()=>Math.max(1,Math.min(1000,parseInt($("qtdAle").value)||1));
+$("qtdAle").oninput=()=>render();
 $("aleatorio").onclick=()=>{
+  const n=nAle();
+  if(!modoRes&&n>1){
+    for(let i=0;i<n;i++)jogos.push({q:alvo,d:ord(sortear(alvo,usoNumeros()))});
+    persistir();sel=[];msg(n+" jogos de "+alvo+" dezenas gerados e salvos.");render();return;
+  }
   const novo=sortear(limite(),modoRes?{}:usoNumeros());
   if(modoRes){res=novo;conferido=false}else sel=novo;
   msg("");render();
@@ -145,7 +155,7 @@ $("aleatorio").onclick=()=>{
 $("salvar").onclick=()=>{
   if(modoRes){
     if(res.length!==15)return;
-    conferido=true;msg("Resultado conferido.");render();return;
+    conferido=true;const gan=nomesJogos().filter(j=>j.ac===15).length;msg(gan?"🎉 "+gan+(gan>1?" jogos acertaram":" jogo acertou")+" os 15!":"Resultado conferido. Nenhum jogo com 15 acertos.");render();return;
   }
   if(sel.length!==alvo)return;
   jogos.push({q:alvo,d:ord(sel)});
@@ -197,6 +207,8 @@ function render(){
   $("grade").classList.toggle("res",modoRes);
   $("salvar").classList.toggle("res",modoRes);
   $("salvar").textContent=modoRes?"Conferir resultado":"Salvar jogo";
+  $("geraLinha").style.display=modoRes?"none":"flex";
+  const nj=nAle();$("aleatorio").textContent=!modoRes&&nj>1?"Gerar "+nj+" jogos":"Aleatórios";
   $("tituloMarca").textContent=modoRes?"Marque os números sorteados":"Marque os números";
   document.querySelectorAll("#grade button").forEach(b=>b.classList.toggle("on",a.includes(+b.dataset.n)));
   $("cont").textContent=a.length;$("alvo").textContent=limite();
@@ -214,7 +226,7 @@ function render(){
       const r=document.createElement("div");r.className="jogo";
       const ac=j.d.filter(n=>res.includes(n)).length;
       const nums=j.d.map(n=>conferido&&res.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(" ");
-      const badge=conferido?'<span class="acerto'+(ac>=11?' premio':'')+'">'+ac+(ac===1?' acerto':' acertos')+'</span>':'';
+      const badge=conferido?'<span class="acerto'+(ac===15?' premio':'')+'">'+(ac===15?'🏆 ':'')+ac+(ac===1?' acerto':' acertos')+'</span>':'';
       r.innerHTML='<span class="n">Jogo '+j.k+badge+(conferido?'<small>'+j.q+' dezenas</small>':'')+'</span><span class="d">'+nums+'</span>';
       const x=document.createElement("button");x.textContent="×";x.title="Remover";x.onclick=()=>remover(j.i);
       r.appendChild(x);g.appendChild(r);
