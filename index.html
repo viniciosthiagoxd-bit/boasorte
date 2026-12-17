@@ -46,6 +46,7 @@ h2{font-size:.8rem;margin:0 0 10px;color:var(--muted);text-transform:uppercase;l
 .jogo span.n{font-weight:700;min-width:84px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .jogo span.d{flex:1;font-variant-numeric:tabular-nums;line-height:1.7;word-spacing:.15em}
 .jogo button{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 4px}
+.jogo span.n small{font-weight:500;color:var(--muted);font-size:.72rem}
 .acerto{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
 .acerto.premio{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff}
 .hit{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;border-radius:5px;padding:0 3px;font-weight:700}
@@ -117,10 +118,27 @@ for(let n=1;n<=25;n++){
   $("grade").appendChild(b);
 }
 
+function usoNumeros(){
+  const c={};for(let n=1;n<=25;n++)c[n]=0;
+  jogos.forEach(j=>j.d.forEach(n=>c[n]++));
+  return c;
+}
+function sortear(qtd,uso){
+  const nums=Array.from({length:25},(_,i)=>i+1);
+  const min=Math.min(...nums.map(n=>uso[n]||0));
+  const peso=n=>1/Math.pow(1+(uso[n]||0)-min,2);
+  const out=[];
+  while(out.length<qtd){
+    const livres=nums.filter(n=>!out.includes(n));
+    let r=Math.random()*livres.reduce((s,n)=>s+peso(n),0);
+    let esc=livres[livres.length-1];
+    for(const n of livres){r-=peso(n);if(r<=0){esc=n;break}}
+    out.push(esc);
+  }
+  return out;
+}
 $("aleatorio").onclick=()=>{
-  const pool=Array.from({length:25},(_,i)=>i+1);
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const novo=pool.slice(0,limite());
+  const novo=sortear(limite(),modoRes?{}:usoNumeros());
   if(modoRes){res=novo;conferido=false}else sel=novo;
   msg("");render();
 };
@@ -143,8 +161,14 @@ $("reset").onclick=()=>{
   sel=[];res=[];conferido=false;jogos=[];persistir();msg("Tudo limpo.");render();
 };
 
+function nomesJogos(){
+  const c={};
+  return jogos.map((j,i)=>{c[j.q]=(c[j.q]||0)+1;return {...j,i,k:c[j.q],ac:j.d.filter(n=>res.includes(n)).length}});
+}
+function ranking(){return nomesJogos().sort((a,b)=>b.ac-a.ac||a.q-b.q||a.i-b.i)}
 function texto(){
-  return (conferido?"Resultado: "+ord(res).map(pad).join(" ")+"\n\n":"")+OPCOES.map(q=>{
+  if(conferido)return "Resultado: "+ord(res).map(pad).join(" ")+"\n\n"+ranking().map(j=>j.ac+" acertos — Jogo "+j.k+" ("+j.q+" dezenas): "+j.d.map(pad).join(" ")).join("\n");
+  return OPCOES.map(q=>{
     const it=jogos.filter(j=>j.q===q);
     if(!it.length)return null;
     return q+" dezenas — "+it.length+(it.length>1?" jogos":" jogo")+"\n"+it.map((j,k)=>"Jogo "+(k+1)+(conferido?" ("+j.d.filter(n=>res.includes(n)).length+" acertos)":"")+": "+j.d.map(pad).join(" ")).join("\n");
@@ -182,17 +206,16 @@ function render(){
   $("copiar").disabled=!jogos.length;
   const lista=$("lista");lista.innerHTML="";
   if(!jogos.length){lista.innerHTML='<div class="vazio">Nenhum jogo salvo ainda.</div>';return}
-  OPCOES.forEach(q=>{
-    const itens=jogos.map((j,i)=>({...j,i})).filter(j=>j.q===q);
-    if(!itens.length)return;
+  const grupos=conferido?[{titulo:"Ranking por acertos",itens:ranking()}]:OPCOES.map(q=>{const itens=nomesJogos().filter(j=>j.q===q);return {titulo:q+" dezenas — "+itens.length+(itens.length>1?" jogos":" jogo"),itens}}).filter(x=>x.itens.length);
+  grupos.forEach(({titulo,itens})=>{
     const g=document.createElement("div");g.className="grupo";
-    g.innerHTML="<h3>"+q+" dezenas — "+itens.length+(itens.length>1?" jogos":" jogo")+"</h3>";
-    itens.forEach((j,k)=>{
+    g.innerHTML="<h3>"+titulo+"</h3>";
+    itens.forEach(j=>{
       const r=document.createElement("div");r.className="jogo";
       const ac=j.d.filter(n=>res.includes(n)).length;
       const nums=j.d.map(n=>conferido&&res.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(" ");
       const badge=conferido?'<span class="acerto'+(ac>=11?' premio':'')+'">'+ac+(ac===1?' acerto':' acertos')+'</span>':'';
-      r.innerHTML='<span class="n">Jogo '+(k+1)+badge+'</span><span class="d">'+nums+'</span>';
+      r.innerHTML='<span class="n">Jogo '+j.k+badge+(conferido?'<small>'+j.q+' dezenas</small>':'')+'</span><span class="d">'+nums+'</span>';
       const x=document.createElement("button");x.textContent="×";x.title="Remover";x.onclick=()=>remover(j.i);
       r.appendChild(x);g.appendChild(r);
     });
