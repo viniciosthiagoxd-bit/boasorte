@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Boa Sorte</title>
-<meta name="claude:search" content="Marcador de jogos estilo Lotofácil com números de 1 a 25. Escolha 17 a 23 dezenas, marque na tabela, salve e veja a lista de jogos. Marque os 15 sorteados e confira os acertos de cada jogo.">
+<meta name="claude:search" content="Marcador de jogos estilo Lotofácil com números de 1 a 25. Crie tabelas com nome, salve jogos de 17 a 23 dezenas, gere aleatórios e confira os acertos de uma tabela ou de todas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f1f8;--card:#fff;--text:#1d1530;--muted:#6b6280;--brand:#930089;--line:#e2dcec;--chip:#f0e6f3;--g1:#d946ef;--g2:#7c3aed;--r1:#34d399;--r2:#0ea5e9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -15,6 +15,19 @@ main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:1.3rem;margin:4px 0 14px;color:var(--brand)}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 h2{font-size:.8rem;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+input{font-family:inherit}
+.tabs,.conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs button,.conf button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:.9rem;font-weight:600;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
+.conf{margin-top:12px}
+.conf button.on{background:linear-gradient(135deg,var(--r1),var(--r2));border-color:transparent;color:#fff}
+.conf .rot{font-size:.85rem;color:var(--muted)}
+.linha{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.linha input{flex:1 1 140px;min-width:0;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:1rem}
+.pq{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-weight:600;cursor:pointer;font-size:.85rem}
+.pq.perigo{color:#d33;border-color:#d33;background:transparent}
+.pq:disabled{opacity:.4;cursor:not-allowed}
+.nota{min-height:1.2em;margin-top:8px;font-size:.85rem;color:var(--muted)}
 .qtd{display:flex;flex-wrap:wrap;gap:8px}
 .qtd button{flex:1 1 52px;padding:10px 0;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer}
 .qtd button.res{flex:2 1 100px}
@@ -31,24 +44,23 @@ h2{font-size:.8rem;margin:0 0 10px;color:var(--muted);text-transform:uppercase;l
 .gera input{width:72px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:1rem;text-align:center}
 .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .acoes button{padding:13px;border-radius:10px;border:0;font-size:1rem;font-weight:700;cursor:pointer}
-#salvar{grid-column:1/-1;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+#salvar{grid-column:1/-1;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #salvar.res{background:linear-gradient(135deg,var(--r1),var(--r2))}
 #salvar:disabled{opacity:.4;cursor:not-allowed}
 #salvar:not(:disabled):hover{filter:brightness(1.1)}
 #aleatorio{background:var(--chip);color:var(--text);border:1px solid var(--line)}
 #reset{background:transparent;color:#d33;border:1px solid #d33}
 #msg{min-height:1.2em;margin-top:8px;font-size:.85rem;color:var(--muted);text-align:center}
-.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.cab h2{margin:0}
-#copiar{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer}
-#copiar:disabled{opacity:.4;cursor:not-allowed}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.cab h2{margin:0;overflow:hidden;text-overflow:ellipsis}
+.cbtns{display:flex;gap:6px;flex-shrink:0}
 .grupo{margin-bottom:14px}
 .grupo h3{margin:0 0 6px;font-size:1rem;color:var(--brand)}
 .jogo{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
-.jogo span.n{font-weight:700;min-width:84px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.jogo span.n{font-weight:700;min-width:96px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.tabn{display:block;color:var(--muted);font-size:.72rem;font-weight:600;overflow-wrap:anywhere}
 .jogo span.d{flex:1;font-variant-numeric:tabular-nums;line-height:1.7;word-spacing:.15em}
 .jogo button{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 4px}
-.jogo span.n small{font-weight:500;color:var(--muted);font-size:.72rem}
 .acerto{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
 .acerto.premio{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff}
 .hit{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;border-radius:5px;padding:0 3px;font-weight:700}
@@ -60,6 +72,17 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 14px}
 <main>
 <h1>🎱 Boa Sorte</h1>
 <section>
+<h2>Minhas tabelas</h2>
+<div class="tabs" id="tabs"></div>
+<div class="linha">
+<input id="nomeTab" type="text" maxlength="30" placeholder="Nome da tabela" autocomplete="off">
+<button class="pq" id="criar">Criar</button>
+<button class="pq" id="renomear">Renomear</button>
+<button class="pq perigo" id="excluir">Excluir</button>
+</div>
+<div class="nota" id="msgTab"></div>
+</section>
+<section>
 <h2>Quantidade de dezenas</h2>
 <div class="qtd" id="qtd"></div>
 </section>
@@ -67,6 +90,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 14px}
 <h2 id="tituloMarca">Marque os números</h2>
 <div class="grade" id="grade"></div>
 <div class="status"><span>Marcados: <b id="cont">0</b> / <b id="alvo">17</b></span><span id="ordem"></span></div>
+<div class="conf" id="confLinha"></div>
 <div class="gera" id="geraLinha"><label for="qtdAle">Jogos aleatórios de uma vez</label><input id="qtdAle" type="number" min="1" max="1000" value="1" autocomplete="off" inputmode="numeric"></div>
 <div class="acoes">
 <button id="salvar" disabled>Salvar jogo</button>
@@ -76,25 +100,39 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 14px}
 <div id="msg"></div>
 </section>
 <section>
-<div class="cab"><h2>Jogos salvos <span id="total"></span></h2><button id="copiar" disabled>Copiar tudo</button></div>
+<div class="cab"><h2 id="tituloLista">Jogos</h2><div class="cbtns"><button class="pq" id="copiar" disabled>Copiar tabela</button><button class="pq" id="copiarTodas" disabled>Copiar todas</button></div></div>
 <div id="lista"></div>
 </section>
 <footer>Desenvolvido por Eng. Vinicios Lessa</footer>
 </main>
 <script>
 const OPCOES=[17,18,19,20,21,22,23];
-let alvo=17,modoRes=false,sel=[],res=[],jogos=[],conferido=false,confirmando=false,timer;
+let alvo=17,modoRes=false,sel=[],res=[],listas=[],ativa=null,conferido=false,confTodas=false,confIds=[],confirmando=false,timer,confExcluir=false,timerEx;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const atual=()=>modoRes?res:sel;
 const limite=()=>modoRes?15:alvo;
 const ord=a=>[...a].sort((x,y)=>x-y);
+const novoId=()=>Math.random().toString(36).slice(2,9);
+const lista=()=>listas.find(l=>l.id===ativa)||listas[0];
+const base=()=>confIds.length?confIds:[ativa];
+const selecionadas=()=>confTodas?listas:listas.filter(l=>base().includes(l.id));
 
-try{jogos=JSON.parse(localStorage.getItem("sorteio-jogos")||"[]")}catch(e){jogos=[]}
-if(!Array.isArray(jogos))jogos=[];
+try{
+  const d=JSON.parse(localStorage.getItem("sorteio-listas")||"null");
+  if(d&&Array.isArray(d.listas)&&d.listas.length){listas=d.listas;ativa=d.ativa}
+}catch(e){}
+if(!listas.length){
+  let antigos=[];
+  try{antigos=JSON.parse(localStorage.getItem("sorteio-jogos")||"[]")}catch(e){}
+  listas=[{id:novoId(),nome:"Tabela 1",jogos:Array.isArray(antigos)?antigos:[]}];
+}
+if(!listas.some(l=>l.id===ativa))ativa=listas[0].id;
 
-function persistir(){try{localStorage.setItem("sorteio-jogos",JSON.stringify(jogos))}catch(e){}}
+function persistir(){try{localStorage.setItem("sorteio-listas",JSON.stringify({listas,ativa}))}catch(e){}}
 function msg(t){$("msg").textContent=t}
+function msgTab(t){$("msgTab").textContent=t}
 
 OPCOES.forEach(q=>{
   const b=document.createElement("button");
@@ -104,7 +142,7 @@ OPCOES.forEach(q=>{
 });
 const br=document.createElement("button");
 br.textContent="Resultado";br.dataset.q="r";br.className="res";
-br.onclick=()=>{modoRes=true;msg("");render()};
+br.onclick=()=>{modoRes=true;confTodas=false;confIds=[];msg("");render()};
 $("qtd").appendChild(br);
 
 for(let n=1;n<=25;n++){
@@ -121,9 +159,42 @@ for(let n=1;n<=25;n++){
   $("grade").appendChild(b);
 }
 
+function nomeUnico(n,ignora){
+  n=n.slice(0,30);let r=n,i=2;
+  while(listas.some(l=>l.id!==ignora&&l.nome.toLowerCase()===r.toLowerCase())){const suf=" "+i++;r=n.slice(0,30-suf.length)+suf}
+  return r;
+}
+$("criar").onclick=()=>{
+  const nome=nomeUnico($("nomeTab").value.trim()||"Tabela "+(listas.length+1));
+  const l={id:novoId(),nome,jogos:[]};
+  listas.push(l);ativa=l.id;confTodas=false;confIds=[];$("nomeTab").value="";
+  persistir();msgTab("Tabela criada. Os novos jogos vão para ela.");render();
+};
+$("nomeTab").onkeydown=e=>{if(e.key==="Enter")$("criar").click()};
+$("renomear").onclick=()=>{
+  const nome=$("nomeTab").value.trim();
+  if(!nome){msgTab("Digite o novo nome no campo.");return}
+  lista().nome=nomeUnico(nome,ativa);$("nomeTab").value="";
+  persistir();msgTab("Tabela renomeada.");render();
+};
+$("excluir").onclick=()=>{
+  if(listas.length===1){msgTab("Mantenha ao menos uma tabela. Use o Reset para apagar os jogos dela.");return}
+  if(!confExcluir){
+    confExcluir=true;$("excluir").textContent="Confirmar?";
+    timerEx=setTimeout(()=>{confExcluir=false;$("excluir").textContent="Excluir"},3000);return;
+  }
+  clearTimeout(timerEx);confExcluir=false;$("excluir").textContent="Excluir";
+  const id=ativa;
+  listas=listas.filter(l=>l.id!==id);
+  confIds=[];confTodas=false;
+  ativa=listas[0].id;persistir();msgTab("Tabela excluída.");render();
+};
+
+const nAle=()=>Math.max(1,Math.min(1000,parseInt($("qtdAle").value)||1));
+$("qtdAle").oninput=()=>render();
 function usoNumeros(){
   const c={};for(let n=1;n<=25;n++)c[n]=0;
-  jogos.forEach(j=>j.d.forEach(n=>c[n]++));
+  lista().jogos.forEach(j=>j.d.forEach(n=>c[n]++));
   return c;
 }
 function sortear(qtd,uso){
@@ -140,13 +211,26 @@ function sortear(qtd,uso){
   }
   return out;
 }
-const nAle=()=>Math.max(1,Math.min(1000,parseInt($("qtdAle").value)||1));
-$("qtdAle").oninput=()=>render();
+
+function nomesJogos(ls){
+  const out=[];
+  ls.forEach(l=>{
+    const c={};
+    l.jogos.forEach((j,i)=>{
+      c[j.q]=(c[j.q]||0)+1;
+      out.push({...j,i,k:c[j.q],lid:l.id,tab:l.nome,ac:j.d.filter(n=>res.includes(n)).length});
+    });
+  });
+  return out;
+}
+function ranking(){return nomesJogos(selecionadas()).sort((a,b)=>b.ac-a.ac||a.q-b.q)}
+
 $("aleatorio").onclick=()=>{
   const n=nAle();
   if(!modoRes&&n>1){
-    for(let i=0;i<n;i++)jogos.push({q:alvo,d:ord(sortear(alvo,usoNumeros()))});
-    persistir();sel=[];msg(n+" jogos de "+alvo+" dezenas gerados e salvos.");render();return;
+    const l=lista();
+    for(let i=0;i<n;i++)l.jogos.push({q:alvo,d:ord(sortear(alvo,usoNumeros()))});
+    persistir();sel=[];msg(n+" jogos de "+alvo+" dezenas gerados e salvos em "+l.nome+".");render();return;
   }
   const novo=sortear(limite(),modoRes?{}:usoNumeros());
   if(modoRes){res=novo;conferido=false}else sel=novo;
@@ -155,50 +239,97 @@ $("aleatorio").onclick=()=>{
 $("salvar").onclick=()=>{
   if(modoRes){
     if(res.length!==15)return;
-    conferido=true;const gan=nomesJogos().filter(j=>j.ac===15).length;msg(gan?"🎉 "+gan+(gan>1?" jogos acertaram":" jogo acertou")+" os 15!":"Resultado conferido. Nenhum jogo com 15 acertos.");render();return;
+    conferido=true;
+    const ls=selecionadas();
+    const total=nomesJogos(ls).length;
+    const gan=nomesJogos(ls).filter(j=>j.ac===15).length;
+    msg(!total?"Não há jogos nas tabelas escolhidas.":gan?"🎉 "+gan+(gan>1?" jogos acertaram":" jogo acertou")+" os 15!":"Resultado conferido. Nenhum jogo com 15 acertos.");
+    render();return;
   }
   if(sel.length!==alvo)return;
-  jogos.push({q:alvo,d:ord(sel)});
-  persistir();sel=[];msg("Jogo salvo!");render();
+  const l=lista();
+  l.jogos.push({q:alvo,d:ord(sel)});
+  persistir();sel=[];msg("Jogo salvo em "+l.nome+"!");render();
 };
 $("reset").onclick=()=>{
   if(modoRes){res=[];conferido=false;msg("Resultado limpo.");render();return}
-  if(jogos.length&&!confirmando){
-    confirmando=true;$("reset").textContent="Confirmar? Apaga tudo";
+  if(sel.length){sel=[];msg("");render();return}
+  const l=lista();
+  if(l.jogos.length&&!confirmando){
+    confirmando=true;$("reset").textContent="Confirmar? Apaga os jogos desta tabela";
     timer=setTimeout(()=>{confirmando=false;$("reset").textContent="Reset"},3000);return;
   }
   clearTimeout(timer);confirmando=false;$("reset").textContent="Reset";
-  sel=[];res=[];conferido=false;jogos=[];persistir();msg("Tudo limpo.");render();
+  l.jogos=[];persistir();msg("Jogos da tabela apagados.");render();
 };
 
-function nomesJogos(){
-  const c={};
-  return jogos.map((j,i)=>{c[j.q]=(c[j.q]||0)+1;return {...j,i,k:c[j.q],ac:j.d.filter(n=>res.includes(n)).length}});
-}
-function ranking(){return nomesJogos().sort((a,b)=>b.ac-a.ac||a.q-b.q||a.i-b.i)}
-function texto(){
-  if(conferido)return "Resultado: "+ord(res).map(pad).join(" ")+"\n\n"+ranking().map(j=>j.ac+" acertos — Jogo "+j.k+" ("+j.q+" dezenas): "+j.d.map(pad).join(" ")).join("\n");
-  return OPCOES.map(q=>{
-    const it=jogos.filter(j=>j.q===q);
+function textoTabela(l){
+  const g=OPCOES.map(q=>{
+    const it=l.jogos.filter(j=>j.q===q);
     if(!it.length)return null;
-    return q+" dezenas — "+it.length+(it.length>1?" jogos":" jogo")+"\n"+it.map((j,k)=>"Jogo "+(k+1)+(conferido?" ("+j.d.filter(n=>res.includes(n)).length+" acertos)":"")+": "+j.d.map(pad).join(" ")).join("\n");
+    return q+" dezenas — "+it.length+(it.length>1?" jogos":" jogo")+"\n"+it.map((j,k)=>"Jogo "+(k+1)+": "+j.d.map(pad).join(" ")).join("\n");
   }).filter(Boolean).join("\n\n");
+  return "Tabela: "+l.nome+"\n"+(g||"(sem jogos)");
 }
-$("copiar").onclick=async()=>{
-  const t=texto();let ok=false;
+function textoRanking(){
+  return "Resultado: "+ord(res).map(pad).join(" ")+"\n\n"+ranking().map(j=>j.ac+" acertos — "+j.tab+", Jogo "+j.k+" ("+j.q+" dezenas): "+j.d.map(pad).join(" ")).join("\n");
+}
+async function copiar(t,btn){
+  let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){
     const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
     document.body.appendChild(a);a.select();
     try{ok=document.execCommand("copy")}catch(e2){}
     a.remove();
   }
-  const b=$("copiar");b.textContent=ok?"Copiado!":"Falhou";
-  setTimeout(()=>{b.textContent="Copiar tudo"},1500);
-};
+  btn.textContent=ok?"Copiado!":"Falhou";
+  setTimeout(()=>render(),1500);
+}
+$("copiar").onclick=()=>copiar(conferido?textoRanking():textoTabela(lista()),$("copiar"));
+$("copiarTodas").onclick=()=>copiar(listas.map(textoTabela).join("\n\n"),$("copiarTodas"));
 
-function remover(idx){jogos.splice(idx,1);persistir();render()}
+function remover(lid,i){
+  const l=listas.find(x=>x.id===lid);
+  if(l){l.jogos.splice(i,1);persistir();render()}
+}
+function linha(j){
+  const r=document.createElement("div");r.className="jogo";
+  const nums=j.d.map(n=>conferido&&res.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(" ");
+  const badge=conferido?'<span class="acerto'+(j.ac===15?' premio':'')+'">'+(j.ac===15?'🏆 ':'')+j.ac+(j.ac===1?' acerto':' acertos')+'</span>':'';
+  const rot=conferido?'<small class="tabn">'+esc(j.tab)+' · '+j.q+' dezenas</small>':'';
+  r.innerHTML='<span class="n">Jogo '+j.k+badge+'</span><span class="d">'+rot+nums+'</span>';
+  const x=document.createElement("button");x.textContent="×";x.title="Remover";x.onclick=()=>remover(j.lid,j.i);
+  r.appendChild(x);return r;
+}
 
 function render(){
+  const l=lista();
+  const tabs=$("tabs");tabs.innerHTML="";
+  listas.forEach(t=>{
+    const b=document.createElement("button");
+    b.textContent=t.nome+" ("+t.jogos.length+")";
+    b.className=t.id===ativa?"on":"";
+    b.onclick=()=>{ativa=t.id;confTodas=false;confIds=[];msgTab("");render()};
+    tabs.appendChild(b);
+  });
+  const c=$("confLinha");c.style.display=modoRes?"flex":"none";c.innerHTML="";
+  if(modoRes){
+    const rot=document.createElement("span");rot.className="rot";rot.textContent="Conferir:";c.appendChild(rot);
+    const ordem=[l,...listas.filter(t=>t.id!==l.id)];
+    ordem.forEach(t=>{
+      const b=document.createElement("button");b.textContent=t.nome;b.title=t.nome;
+      b.className=!confTodas&&base().includes(t.id)?"on":"";
+      b.onclick=()=>{
+        if(confTodas){confTodas=false;confIds=[t.id];render();return}
+        const b2=[...base()],i=b2.indexOf(t.id);
+        if(i>=0){if(b2.length===1)return;b2.splice(i,1)}else b2.push(t.id);
+        confIds=b2;render();
+      };
+      c.appendChild(b);
+    });
+    const bt=document.createElement("button");bt.textContent="Todas";bt.className=confTodas?"on":"";
+    bt.onclick=()=>{confTodas=true;confIds=[];render()};c.appendChild(bt);
+  }
   document.querySelectorAll("#qtd button").forEach(b=>{
     const on=b.dataset.q==="r"?modoRes:(!modoRes&&+b.dataset.q===alvo);
     b.classList.toggle("on",on);
@@ -206,7 +337,7 @@ function render(){
   const a=atual();
   $("grade").classList.toggle("res",modoRes);
   $("salvar").classList.toggle("res",modoRes);
-  $("salvar").textContent=modoRes?"Conferir resultado":"Salvar jogo";
+  $("salvar").textContent=modoRes?"Conferir resultado":"Salvar em "+l.nome;
   $("geraLinha").style.display=modoRes?"none":"flex";
   const nj=nAle();$("aleatorio").textContent=!modoRes&&nj>1?"Gerar "+nj+" jogos":"Aleatórios";
   $("tituloMarca").textContent=modoRes?"Marque os números sorteados":"Marque os números";
@@ -214,24 +345,31 @@ function render(){
   $("cont").textContent=a.length;$("alvo").textContent=limite();
   $("salvar").disabled=a.length!==limite();
   $("ordem").textContent=a.length?ord(a).map(pad).join(" "):"";
-  $("total").textContent=jogos.length?"("+jogos.length+")":"";
-  $("copiar").disabled=!jogos.length;
-  const lista=$("lista");lista.innerHTML="";
-  if(!jogos.length){lista.innerHTML='<div class="vazio">Nenhum jogo salvo ainda.</div>';return}
-  const grupos=conferido?[{titulo:"Ranking por acertos",itens:ranking()}]:OPCOES.map(q=>{const itens=nomesJogos().filter(j=>j.q===q);return {titulo:q+" dezenas — "+itens.length+(itens.length>1?" jogos":" jogo"),itens}}).filter(x=>x.itens.length);
-  grupos.forEach(({titulo,itens})=>{
+
+  $("tituloLista").textContent=conferido?"Ranking por acertos":l.nome+(l.jogos.length?" ("+l.jogos.length+")":"");
+  $("copiar").textContent=conferido?"Copiar ranking":"Copiar tabela";
+  $("copiar").disabled=conferido?false:!l.jogos.length;
+  $("copiarTodas").textContent="Copiar todas";
+  $("copiarTodas").style.display=conferido?"none":"";
+  $("copiarTodas").disabled=!listas.some(t=>t.jogos.length);
+
+  const el=$("lista");el.innerHTML="";
+  if(conferido){
+    const rk=ranking();
+    if(!rk.length){el.innerHTML='<div class="vazio">Nenhum jogo nas tabelas escolhidas.</div>';return}
     const g=document.createElement("div");g.className="grupo";
-    g.innerHTML="<h3>"+titulo+"</h3>";
-    itens.forEach(j=>{
-      const r=document.createElement("div");r.className="jogo";
-      const ac=j.d.filter(n=>res.includes(n)).length;
-      const nums=j.d.map(n=>conferido&&res.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(" ");
-      const badge=conferido?'<span class="acerto'+(ac===15?' premio':'')+'">'+(ac===15?'🏆 ':'')+ac+(ac===1?' acerto':' acertos')+'</span>':'';
-      r.innerHTML='<span class="n">Jogo '+j.k+badge+(conferido?'<small>'+j.q+' dezenas</small>':'')+'</span><span class="d">'+nums+'</span>';
-      const x=document.createElement("button");x.textContent="×";x.title="Remover";x.onclick=()=>remover(j.i);
-      r.appendChild(x);g.appendChild(r);
-    });
-    lista.appendChild(g);
+    rk.forEach(j=>g.appendChild(linha(j)));
+    el.appendChild(g);return;
+  }
+  if(!l.jogos.length){el.innerHTML='<div class="vazio">Nenhum jogo salvo nesta tabela.</div>';return}
+  const todos=nomesJogos([l]);
+  OPCOES.forEach(q=>{
+    const itens=todos.filter(j=>j.q===q);
+    if(!itens.length)return;
+    const g=document.createElement("div");g.className="grupo";
+    g.innerHTML="<h3>"+q+" dezenas — "+itens.length+(itens.length>1?" jogos":" jogo")+"</h3>";
+    itens.forEach(j=>g.appendChild(linha(j)));
+    el.appendChild(g);
   });
 }
 render();
